@@ -1,0 +1,273 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/settings.schema.json",
+
+  "_comment": "This is the SHARED project settings file for Claude Code.",
+  "_purpose": "Configure team-wide permissions, hooks, and workflow automation.",
+  "_note": "Committed to git. For personal overrides, use .claude/settings.local.json",
+
+  "permissions": {
+    "_comment": "Auto-allow common read-only operations to reduce permission prompts",
+
+    "bash": [
+      {
+        "description": "List files and directories",
+        "patterns": [
+          "ls *",
+          "ls -* *",
+          "tree *",
+          "find * -type f",
+          "find * -type d"
+        ]
+      },
+      {
+        "description": "Show file contents (read-only)",
+        "patterns": [
+          "cat *",
+          "head *",
+          "tail *",
+          "less *",
+          "more *"
+        ]
+      },
+      {
+        "description": "Git read operations",
+        "patterns": [
+          "git status",
+          "git log *",
+          "git diff *",
+          "git show *",
+          "git branch *",
+          "git remote *"
+        ]
+      },
+      {
+        "description": "Package manager read operations",
+        "patterns": [
+          "npm list *",
+          "npm outdated *",
+          "pip list *",
+          "pip show *"
+        ]
+      },
+      {
+        "description": "System information",
+        "patterns": [
+          "pwd",
+          "whoami",
+          "which *",
+          "echo *",
+          "env",
+          "printenv *"
+        ]
+      }
+    ]
+  },
+
+  "hooks": {
+    "_comment": "Hooks run shell commands before/after Claude actions",
+    "_security_note": "These are safe examples. Customize for your project.",
+
+    "preToolUse": {
+      "_comment": "Run checks BEFORE Claude uses a tool",
+
+      "Bash": {
+        "_comment": "Validate bash commands before execution",
+        "command": "bash",
+        "args": ["-c", "echo 'Validating command...' && exit 0"],
+        "_disabled": true,
+        "_note": "Enable and customize to add command validation"
+      }
+    },
+
+    "postToolUse": {
+      "_comment": "Run actions AFTER Claude uses a tool",
+
+      "Write": {
+        "_comment": "Run linter after file write",
+        "command": "bash",
+        "args": ["-c", "echo 'File written: {{file_path}}' && exit 0"],
+        "_disabled": true,
+        "_real_example": "eslint {{file_path}} --fix"
+      },
+
+      "Edit": {
+        "_comment": "Validate file after edit",
+        "command": "bash",
+        "args": ["-c", "echo 'File edited: {{file_path}}' && exit 0"],
+        "_disabled": true,
+        "_real_examples": [
+          "prettier --write {{file_path}}",
+          "black {{file_path}}",
+          "rustfmt {{file_path}}"
+        ]
+      }
+    },
+
+    "preCommit": {
+      "_comment": "Run before git commits (similar to git pre-commit hooks)",
+      "command": "bash",
+      "args": ["-c", "echo 'Pre-commit checks...' && exit 0"],
+      "_disabled": true,
+      "_real_examples": [
+        "npm test",
+        "npm run lint",
+        "pre-commit run --all-files",
+        "git diff --cached | grep -E '(API_KEY|SECRET|PASSWORD)' && exit 1 || exit 0"
+      ]
+    }
+  },
+
+  "workflows": {
+    "_comment": "Custom workflows and automation patterns",
+
+    "branchNaming": {
+      "_comment": "Enforce branch naming convention",
+      "_pattern": "<type>/<description>",
+      "_examples": [
+        "feat/add-user-auth",
+        "fix/login-bug",
+        "docs/update-readme",
+        "refactor/api-cleanup"
+      ],
+      "_note": "Document your convention here; enforce with hooks if needed"
+    },
+
+    "commitMessages": {
+      "_comment": "Encourage conventional commits",
+      "_format": "<type>: <description>",
+      "_types": ["feat", "fix", "docs", "style", "refactor", "test", "chore"],
+      "_note": "Claude will follow this convention when creating commits"
+    }
+  },
+
+  "tools": {
+    "_comment": "Tool-specific configuration",
+
+    "bash": {
+      "_comment": "Bash command execution settings",
+      "timeout": 120000,
+      "_note": "Timeout in milliseconds (120000 = 2 minutes)"
+    },
+
+    "agent": {
+      "_comment": "Sub-agent spawning configuration",
+      "maxConcurrent": 3,
+      "_note": "Maximum concurrent agents to prevent resource exhaustion"
+    }
+  },
+
+  "validation": {
+    "_comment": "Validation rules and safety checks",
+
+    "secrets": {
+      "_comment": "Patterns that should never appear in committed code",
+      "_enabled": true,
+      "_patterns": [
+        "PRIVATE[_-]?KEY",
+        "API[_-]?KEY",
+        "SECRET[_-]?KEY",
+        "PASSWORD",
+        "TOKEN",
+        "CREDENTIAL"
+      ],
+      "_note": "Hook implementations should check for these patterns"
+    },
+
+    "files": {
+      "_comment": "Files that should never be committed",
+      "_protected": [
+        ".env",
+        ".env.local",
+        ".env.*.local",
+        "CLAUDE.local.md",
+        ".claude/settings.local.json",
+        ".mcp.json",
+        "*.pem",
+        "*.key",
+        "id_rsa",
+        "credentials.json"
+      ]
+    }
+  },
+
+  "team": {
+    "_comment": "Team-specific conventions and preferences",
+
+    "codeReview": {
+      "_comment": "Code review expectations",
+      "_checklist": [
+        "Tests pass locally",
+        "No console.log or debug code",
+        "Documentation updated",
+        "No hardcoded secrets",
+        "Error handling in place"
+      ]
+    },
+
+    "deployment": {
+      "_comment": "Deployment safety rules",
+      "_requiresApproval": ["production", "main", "master"],
+      "_note": "Branches that require human approval before deployment"
+    }
+  },
+
+  "experimental": {
+    "_comment": "Experimental features and settings",
+    "_note": "Use with caution; these may change"
+  },
+
+  "_documentation": {
+    "_settingsSchema": "https://docs.anthropic.com/claude-code/settings",
+    "_hooksGuide": "https://docs.anthropic.com/claude-code/hooks",
+    "_permissionsGuide": "https://docs.anthropic.com/claude-code/permissions"
+  },
+
+  "_examples": {
+    "_note": "Real-world examples for different project types",
+
+    "_javascript_node": {
+      "hooks": {
+        "postToolUse": {
+          "Write": {
+            "command": "npx",
+            "args": ["eslint", "{{file_path}}", "--fix"]
+          }
+        },
+        "preCommit": {
+          "command": "npm",
+          "args": ["test"]
+        }
+      }
+    },
+
+    "_python": {
+      "hooks": {
+        "postToolUse": {
+          "Write": {
+            "command": "black",
+            "args": ["{{file_path}}"]
+          }
+        },
+        "preCommit": {
+          "command": "pytest",
+          "args": []
+        }
+      }
+    },
+
+    "_rust": {
+      "hooks": {
+        "postToolUse": {
+          "Write": {
+            "command": "rustfmt",
+            "args": ["{{file_path}}"]
+          }
+        },
+        "preCommit": {
+          "command": "cargo",
+          "args": ["test"]
+        }
+      }
+    }
+  }
+}
