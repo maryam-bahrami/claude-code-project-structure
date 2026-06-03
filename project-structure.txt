@@ -1,0 +1,23 @@
+claude-code-project-structure/
+├── README.md
+├── CLAUDE.md
+├── CLAUDE.local.example.md
+├── .mcp.example.json
+├── .gitignore
+│
+├── .claude/
+│   ├── settings.json
+│   ├── settings.local.example.json
+│   │
+│   ├── commands/
+│   │   ├── review.md
+│   │   ├── deploy.md
+│   │   └── fix-issue.md
+│   │
+│   ├── skills/
+│   │   └── testing-patterns/
+│   │       └── SKILL.md
+│   │
+│   └── agents/
+│       ├── code-reviewer.md
+│       └── security-auditor.md
